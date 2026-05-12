@@ -1,21 +1,48 @@
 import pyttsx3
 import threading
 
+from core.logger import logger
+
+
 def speak(text):
+
     def run():
+
         try:
-            engine = pyttsx3.init()   # ✅ new engine every time
 
-            voices = engine.getProperty('voices')
-            engine.setProperty('voice', voices[0].id)
+            logger.info(
+                f"Speaking: {text}"
+            )
 
-            engine.setProperty('rate', 170)
+            engine = pyttsx3.init()
+
+            voices = engine.getProperty(
+                "voices"
+            )
+
+            engine.setProperty(
+                "voice",
+                voices[0].id
+            )
+
+            engine.setProperty(
+                "rate",
+                170
+            )
 
             engine.say(text)
+
             engine.runAndWait()
-            engine.stop()   # ✅ important
+
+            engine.stop()
 
         except Exception as e:
-            print("Voice error:", e)
 
-    threading.Thread(target=run, daemon=True).start()
+            logger.error(
+                f"Voice Output Error: {e}"
+            )
+
+    threading.Thread(
+        target=run,
+        daemon=True
+    ).start()

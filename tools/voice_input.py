@@ -2,21 +2,24 @@ import speech_recognition as sr
 import whisper
 import tempfile
 import os
+import pyttsx3
+
+from core.logger import logger
 
 
 # ============================================
-# 🧠 LOAD WHISPER MODEL
+# LOAD WHISPER
 # ============================================
 
-print("🧠 Loading Whisper Brain...")
+logger.info("Loading Whisper Model")
 
 model = whisper.load_model("base")
 
-print("✅ Whisper Ready")
+logger.info("Whisper Model Ready")
 
 
 # ============================================
-# 🎤 SPEECH RECOGNIZER
+# SPEECH RECOGNIZER
 # ============================================
 
 recognizer = sr.Recognizer()
@@ -26,7 +29,47 @@ recognizer.dynamic_energy_threshold = True
 
 
 # ============================================
-# 🎤 LISTEN FOR COMMAND
+# VOICE ENGINE
+# ============================================
+
+engine = pyttsx3.init()
+
+voices = engine.getProperty("voices")
+
+engine.setProperty(
+    "voice",
+    voices[0].id
+)
+
+engine.setProperty(
+    "rate",
+    170
+)
+
+
+# ============================================
+# SPEAK
+# ============================================
+
+def speak(text):
+
+    try:
+
+        logger.info(f"Speaking: {text}")
+
+        engine.say(text)
+
+        engine.runAndWait()
+
+    except Exception as e:
+
+        logger.error(
+            f"Voice Output Error: {e}"
+        )
+
+
+# ============================================
+# LISTEN
 # ============================================
 
 def listen_for_command():
@@ -35,7 +78,9 @@ def listen_for_command():
 
         with sr.Microphone() as source:
 
-            print("\n🎤 Listening for command...")
+            logger.info(
+                "Listening for command..."
+            )
 
             recognizer.adjust_for_ambient_noise(
                 source,
@@ -48,24 +93,24 @@ def listen_for_command():
                 phrase_time_limit=10
             )
 
-        print("🧠 Understanding...")
+        logger.info(
+            "Understanding command..."
+        )
 
-        # ====================================
-        # 💾 SAVE TEMP AUDIO
-        # ====================================
+        # SAVE TEMP AUDIO
 
         with tempfile.NamedTemporaryFile(
             suffix=".wav",
             delete=False
         ) as temp_audio:
 
-            temp_audio.write(audio.get_wav_data())
+            temp_audio.write(
+                audio.get_wav_data()
+            )
 
             temp_path = temp_audio.name
 
-        # ====================================
-        # 🧠 WHISPER TRANSCRIBE
-        # ====================================
+        # WHISPER TRANSCRIBE
 
         result = model.transcribe(
             temp_path,
@@ -76,23 +121,15 @@ def listen_for_command():
 
         language = result["language"]
 
-        # ====================================
-        # 🧹 CLEANUP
-        # ====================================
-
         os.remove(temp_path)
 
-        # ====================================
-        # 📢 DEBUG
-        # ====================================
+        logger.info(
+            f"Language: {language}"
+        )
 
-        print(f"\n🌍 LANGUAGE: {language}")
-
-        print(f"👂 COMMAND: {text}")
-
-        # ====================================
-        # ✅ EMPTY CHECK
-        # ====================================
+        logger.info(
+            f"Command: {text}"
+        )
 
         if not text:
 
@@ -100,22 +137,18 @@ def listen_for_command():
 
         return text
 
-    # ============================================
-    # ⌛ NO SPEECH
-    # ============================================
-
     except sr.WaitTimeoutError:
 
-        print("⌛ No command detected")
+        logger.warning(
+            "No command detected"
+        )
 
         return None
 
-    # ============================================
-    # ❌ ERROR
-    # ============================================
-
     except Exception as e:
 
-        print("❌ Voice Input Error:", e)
+        logger.error(
+            f"Voice Input Error: {e}"
+        )
 
         return None

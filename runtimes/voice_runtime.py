@@ -1,128 +1,82 @@
-# =========================
-# IMPORT FIX
-# =========================
+from tools.wake_word import detect_wake_word
 
-import sys
-import os
-
-sys.path.insert(
-    0,
-    os.path.dirname(
-        os.path.dirname(
-            os.path.abspath(__file__)
-        )
-    )
+from tools.voice_input import (
+    listen_for_command,
+    speak
 )
 
-# =========================
-# IMPORTS
-# =========================
+from core.neural_engine import neural_engine
 
-import time
-
-from tools.wake_word import detect_wake_word
-from tools.voice_input import listen_whisper
-from tools.voice import speak
-
-from core.agent import run_agent
+from core.logger import logger
 
 
-# =========================
-# CONFIG
-# =========================
-
-WAKE_WORDS = ["anex", "nx", "alex"]
-
-print("=" * 50)
-print("ANEX Voice Runtime Started")
-print("=" * 50)
-
-print("[SYSTEM] Passive listening active...")
-print()
+WAKE_WORDS = [
+    "anex",
+    "hello anex",
+    "wake up anex"
+]
 
 
-# =========================
-# MAIN LOOP
-# =========================
+def start_voice_runtime():
 
-while True:
+    print("=" * 50)
+    print("ANEX Voice Runtime Started")
+    print("=" * 50)
 
-    try:
+    logger.info(
+        "Voice Runtime Started"
+    )
 
-        # -------------------------
-        # PASSIVE WAKE LISTENING
-        # -------------------------
+    while True:
 
-        print("[WAKE] Listening for wake word...")
+        try:
 
-        wake_detected = detect_wake_word(WAKE_WORDS)
+            print("\n[SYSTEM] Passive listening active...")
 
-        if wake_detected:
+            wake_detected = detect_wake_word(
+                WAKE_WORDS
+            )
 
-            print()
-            print("[WAKE] Wake word detected!")
-            speak("Yes Nikhil, I am listening.")
+            if not wake_detected:
 
-            # -------------------------
-            # WHISPER COMMAND MODE
-            # -------------------------
-
-            print("[VOICE] Switching to Whisper mode...")
-            print("[VOICE] Speak your command...")
-
-            command = listen_whisper()
-
-            # Empty protection
-            if not command:
-                print("[VOICE] No command detected.")
-                speak("I did not hear anything.")
                 continue
 
-            print()
-            print(f"[USER] {command}")
+            speak("Yes, I am listening.")
 
-            # -------------------------
-            # AGENT PROCESSING
-            # -------------------------
+            command = listen_for_command()
 
-            print("[AGENT] Thinking...")
+            if not command:
 
-            response = run_agent(command)
+                continue
 
-            # Empty response protection
-            if not response:
-                response = "I could not generate a response."
+            print(
+                f"\n[USER]: {command}"
+            )
 
-            print()
-            print(f"[ANEX] {response}")
+            response = neural_engine.process(
+                command
+            )
 
-            # -------------------------
-            # SPEAK RESPONSE
-            # -------------------------
+            print(
+                f"\n[ANEX]: {response}"
+            )
 
             speak(response)
 
-            print()
-            print("[SYSTEM] Returning to passive listening...")
-            print()
+        except KeyboardInterrupt:
 
-            time.sleep(1)
+            logger.warning(
+                "Voice Runtime Stopped"
+            )
 
-    except KeyboardInterrupt:
+            break
 
-        print("\n[SYSTEM] Voice runtime stopped.")
-        break
+        except Exception as e:
 
-    except Exception as e:
+            logger.error(
+                f"Voice Runtime Error: {e}"
+            )
 
-        print()
-        print("[ERROR]")
-        print(e)
-        print()
-
-        try:
-            speak("An error occurred.")
-        except:
-            pass
-
-        time.sleep(2)
+            speak(
+                "An error occurred."
+            )
