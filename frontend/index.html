@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Jarvis AI</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: cyan;
+      font-family: Arial;
+      overflow: hidden;
+    }
+
+    #chatBox {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      z-index: 10;
+    }
+
+    input {
+      width: 300px;
+      padding: 10px;
+      background: black;
+      border: 1px solid cyan;
+      color: cyan;
+    }
+
+    button {
+      padding: 10px;
+      background: cyan;
+      border: none;
+      cursor: pointer;
+    }
+
+    #response {
+      margin-top: 10px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="chatBox">
+  <input id="msg" placeholder="Talk to Jarvis...">
+  <button onclick="sendMessage()">Send</button>
+  <p id="response"></p>
+</div>
+
+<script>
+/* ================= 3D FACE ================= */
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  75, window.innerWidth/window.innerHeight, 0.1, 1000
+);
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Face (wireframe sphere)
+const geometry = new THREE.SphereGeometry(2, 64, 64);
+const material = new THREE.MeshBasicMaterial({
+  color: 0x00ffff,
+  wireframe: true
+});
+const face = new THREE.Mesh(geometry, material);
+scene.add(face);
+
+// Eyes
+const eyeGeo = new THREE.SphereGeometry(0.2, 32, 32);
+const eyeMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+
+const eye1 = new THREE.Mesh(eyeGeo, eyeMat);
+eye1.position.set(-0.6, 0.5, 1.5);
+
+const eye2 = new THREE.Mesh(eyeGeo, eyeMat);
+eye2.position.set(0.6, 0.5, 1.5);
+
+scene.add(eye1, eye2);
+
+camera.position.z = 5;
+
+/* Animation */
+function animate() {
+  requestAnimationFrame(animate);
+
+  face.rotation.y += 0.002;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+/* ================= CHAT ================= */
+
+async function sendMessage() {
+  const message = document.getElementById("msg").value;
+
+  if (!message) return;
+
+  document.getElementById("response").innerText = "Thinking...";
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: message})
+    });
+
+    const data = await res.json();
+
+    document.getElementById("response").innerText = data.response;
+
+  } catch (err) {
+    document.getElementById("response").innerText = "Error connecting to Jarvis";
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>

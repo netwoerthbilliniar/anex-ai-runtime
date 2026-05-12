@@ -1,0 +1,41 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.env/
+
+# Database / memory
+memory_db/
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Outputs
+outputs/
+
+# Images / temp files
+*.jpg
+*.png
+
+# AI Models
+*.pt
+*.bin
+*.safetensors
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+temp/
+cache/
+# Installers
+*.exe

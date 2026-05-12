@@ -1,0 +1,407 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-mono);color:var(--color-text-primary);background:transparent;font-size:13px}
+
+.top{padding:1.2rem 1.5rem 0.8rem;border-bottom:0.5px solid var(--color-border-secondary)}
+.top-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.title{font-size:17px;font-weight:500;letter-spacing:1px}
+.title span{color:#00BFFF}
+.sub{font-size:11px;color:var(--color-text-tertiary)}
+.badge{font-size:10px;font-weight:500;padding:3px 9px;border-radius:12px}
+.b-ok{background:var(--color-background-success);color:var(--color-text-success)}
+.b-wip{background:var(--color-background-warning);color:var(--color-text-warning)}
+.b-next{background:var(--color-background-info);color:var(--color-text-info)}
+.b-err{background:var(--color-background-danger);color:var(--color-text-danger)}
+
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-size:11px;padding:9px 15px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;color:var(--color-text-secondary);background:none;border-top:none;border-left:none;border-right:none}
+.tab.on{color:#00BFFF;border-bottom-color:#00BFFF}
+
+.panel{display:none;padding:1.2rem 1.5rem}
+.panel.on{display:block}
+
+.sec{font-size:10px;letter-spacing:2px;color:var(--color-text-tertiary);text-transform:uppercase;margin:1rem 0 0.6rem}
+.sec:first-child{margin-top:0}
+
+/* PROGRESS BARS */
+.pb-row{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;margin-bottom:8px}
+.pb-label{font-size:11px;color:var(--color-text-secondary)}
+.pb-wrap{height:20px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.pb{height:100%;display:flex;align-items:center;padding:0 7px;font-size:10px;font-weight:500;border-radius:3px;white-space:nowrap}
+.pb-done{background:rgba(0,191,255,0.2);color:#00BFFF}
+.pb-wip{background:rgba(255,183,77,0.2);color:#FFB74D}
+.pb-next{background:rgba(150,150,150,0.1);color:var(--color-text-tertiary)}
+.pb-pct{font-size:10px;color:var(--color-text-tertiary);text-align:right}
+
+/* MODULE GRID */
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:10px}
+.mod{border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px;position:relative}
+.mod-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.mod-name{font-size:12px;font-weight:500}
+.mod-file{font-size:10px;color:var(--color-text-tertiary);margin-bottom:6px;font-family:var(--font-mono)}
+.mod-desc{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.mod.ok{border-left:3px solid #00BFFF}
+.mod.wip{border-left:3px solid #FFB74D}
+.mod.next{border-left:3px solid var(--color-border-secondary)}
+.mod.err{border-left:3px solid var(--color-border-danger)}
+
+/* ISSUE LIST */
+.issue{display:flex;gap:10px;padding:9px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;margin-bottom:7px}
+.issue-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.issue-body h4{font-size:12px;font-weight:500;margin-bottom:3px}
+.issue-body p{font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin:0}
+.issue-body code{font-family:var(--font-mono);font-size:10px;background:var(--color-background-secondary);padding:1px 4px;border-radius:2px}
+.issue.critical{border-left:3px solid var(--color-border-danger);border-radius:0}
+.issue.warn{border-left:3px solid var(--color-border-warning);border-radius:0}
+.issue.info{border-left:3px solid var(--color-border-info);border-radius:0}
+
+/* NEXT STEPS */
+.step{display:flex;gap:12px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer}
+.step:last-child{border-bottom:none}
+.step:hover{background:var(--color-background-secondary);margin:0 -1rem;padding:9px 1rem;border-radius:5px}
+.step-num{font-size:10px;color:#00BFFF;min-width:22px;padding-top:2px;font-family:var(--font-mono)}
+.step-body h4{font-size:12px;font-weight:500;margin-bottom:2px}
+.step-body p{font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin:0}
+.step-tag{font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap;align-self:start;flex-shrink:0}
+.t-now{background:var(--color-background-danger);color:var(--color-text-danger)}
+.t-this{background:var(--color-background-warning);color:var(--color-text-warning)}
+.t-next{background:var(--color-background-info);color:var(--color-text-info)}
+.t-future{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+
+/* ARCHITECTURE */
+.arch{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.arch-row{display:flex;gap:6px;align-items:stretch}
+.arch-box{flex:1;padding:8px 10px;border-radius:6px;border:0.5px solid}
+.arch-box h5{font-size:11px;font-weight:500;margin-bottom:3px}
+.arch-box p{font-size:10px;line-height:1.5;margin:0}
+.a-blue{background:rgba(0,191,255,0.08);border-color:rgba(0,191,255,0.3);color:#00BFFF}
+.a-blue p{color:rgba(0,191,255,0.7)}
+.a-green{background:rgba(29,158,117,0.08);border-color:rgba(29,158,117,0.3);color:#1D9E75}
+.a-green p{color:rgba(29,158,117,0.7)}
+.a-amber{background:rgba(239,159,39,0.08);border-color:rgba(239,159,39,0.3);color:#EF9F27}
+.a-amber p{color:rgba(239,159,39,0.7)}
+.a-gray{background:var(--color-background-secondary);border-color:var(--color-border-tertiary);color:var(--color-text-primary)}
+.a-gray p{color:var(--color-text-secondary)}
+.a-purple{background:rgba(127,119,221,0.08);border-color:rgba(127,119,221,0.3);color:#7F77DD}
+.a-purple p{color:rgba(127,119,221,0.7)}
+.arch-arrow{text-align:center;font-size:12px;color:var(--color-text-tertiary);line-height:1}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:1rem}
+.met{background:var(--color-background-secondary);border-radius:6px;padding:10px}
+.met-val{font-size:20px;font-weight:500;margin-bottom:2px}
+.met-label{font-size:10px;color:var(--color-text-tertiary)}
+.met.ok .met-val{color:#00BFFF}
+.met.warn .met-val{color:#FFB74D}
+.met.danger .met-val{color:var(--color-text-danger)}
+</style>
+
+<div class="top">
+  <div class="top-row">
+    <div>
+      <div class="title">ANEX — <span>Project Zero</span></div>
+      <div class="sub">Nikhil's AI OS Companion · Windows 10 · Python 3.11 · qwen2.5-coder:3b</div>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <span class="badge b-ok">Layer 1: 85%</span>
+      <span class="badge b-wip">Layer 2: 20%</span>
+      <span class="badge b-err">1 Blocker</span>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw(0)">Progress</button>
+  <button class="tab" onclick="sw(1)">Modules</button>
+  <button class="tab" onclick="sw(2)">Architecture</button>
+  <button class="tab" onclick="sw(3)">Blockers</button>
+  <button class="tab" onclick="sw(4)">Next Steps</button>
+</div>
+
+<!-- TAB 0: PROGRESS -->
+<div class="panel on" id="p0">
+  <div class="metrics">
+    <div class="met ok"><div class="met-val">12</div><div class="met-label">Modules built</div></div>
+    <div class="met ok"><div class="met-val">3</div><div class="met-label">Runtimes</div></div>
+    <div class="met warn"><div class="met-val">1</div><div class="met-label">Active blocker</div></div>
+    <div class="met ok"><div class="met-val">L1</div><div class="met-label">Current layer</div></div>
+    <div class="met ok"><div class="met-val">85%</div><div class="met-label">Layer 1 done</div></div>
+    <div class="met warn"><div class="met-val">L2</div><div class="met-label">Next target</div></div>
+  </div>
+
+  <div class="sec">Layer 1 — AI Assistant Runtime</div>
+  <div class="pb-row"><div class="pb-label">Ollama (local LLM)</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">qwen2.5-coder:3b running</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">FastAPI server</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">main.py live on :8000</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Agent routing</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">browser/file/vision/chart/chat</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Voice output (TTS)</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">pyttsx3 threading fixed</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">ChromaDB memory</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">save + search working</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Frontend UI</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">animated face + chat</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Feedback system</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">good/wrong detection</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Whisper STT</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">multilingual + hinglish</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Wake word system</div><div class="pb-wrap"><div class="pb pb-done" style="width:85%">anex/nx/alex fuzzy + cooldown</div></div><div class="pb-pct">85%</div></div>
+  <div class="pb-row"><div class="pb-label">Wake + Whisper merge</div><div class="pb-wrap"><div class="pb pb-wip" style="width:40%">in progress — import error</div></div><div class="pb-pct">⚠️</div></div>
+  <div class="pb-row"><div class="pb-label">voice_runtime.py</div><div class="pb-wrap"><div class="pb pb-wip" style="width:30%">import path bug</div></div><div class="pb-pct">⚠️</div></div>
+
+  <div class="sec">Layer 2 — Autonomous Workflows</div>
+  <div class="pb-row"><div class="pb-label">Browser tool</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">search_google working</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">File tool</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">create_file working</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">Screenshot / vision</div><div class="pb-wrap"><div class="pb pb-done" style="width:100%">take_screenshot working</div></div><div class="pb-pct">✅</div></div>
+  <div class="pb-row"><div class="pb-label">OCR screen monitor</div><div class="pb-wrap"><div class="pb pb-next" style="width:10%">not started</div></div><div class="pb-pct">⬜</div></div>
+  <div class="pb-row"><div class="pb-label">Desktop keyboard/mouse</div><div class="pb-wrap"><div class="pb pb-next" style="width:5%">not started</div></div><div class="pb-pct">⬜</div></div>
+
+  <div class="sec">Layer 3–5 — Future</div>
+  <div class="pb-row"><div class="pb-label">Multi-agent (OpenClaw)</div><div class="pb-wrap"><div class="pb pb-next" style="width:8%">installed, not integrated</div></div><div class="pb-pct">⬜</div></div>
+  <div class="pb-row"><div class="pb-label">AR spatial interface</div><div class="pb-wrap"><div class="pb pb-next" style="width:0%">Layer 4 — future</div></div><div class="pb-pct">⬜</div></div>
+  <div class="pb-row"><div class="pb-label">Custom kernel (Layer 5)</div><div class="pb-wrap"><div class="pb pb-next" style="width:0%">experimental — M10+</div></div><div class="pb-pct">⬜</div></div>
+</div>
+
+<!-- TAB 1: MODULES -->
+<div class="panel" id="p1">
+  <div class="sec">Core modules — core/</div>
+  <div class="mod-grid">
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">agent.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/agent.py</div>
+      <div class="mod-desc">Main brain. Routing, feedback, memory, thinking, voice output. Most complex file.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">llm.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/llm.py</div>
+      <div class="mod-desc">Ollama API caller. Uses qwen2.5-coder:3b. System prompt + memory injection.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">planner.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/planner.py</div>
+      <div class="mod-desc">Rule-based + LLM fallback tool classifier. Decides: browser/file/vision/chart/chat.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">chroma_memory.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/chroma_memory.py</div>
+      <div class="mod-desc">ChromaDB + sentence-transformers. save_memory + search_memory functions.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">reasoning.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/reasoning.py</div>
+      <div class="mod-desc">2-step thinking: draft answer → self-evaluate → final answer.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">personality.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/personality.py</div>
+      <div class="mod-desc">ANEX character prompt. Futuristic, calm, emotionally aware AI companion.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">feedback.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">core/feedback.py</div>
+      <div class="mod-desc">save_feedback() — logs good/bad responses for future RL improvement.</div>
+    </div>
+  </div>
+
+  <div class="sec">Tool modules — tools/</div>
+  <div class="mod-grid">
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">voice.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">tools/voice.py</div>
+      <div class="mod-desc">pyttsx3 with threading fix. New engine per call. speak() function.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">chart.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">tools/chart.py</div>
+      <div class="mod-desc">Matplotlib chart from numbers in message. Saves as chart.png.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">browser.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">tools/browser.py</div>
+      <div class="mod-desc">search_google() — opens browser with search query.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">vision.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">tools/vision.py</div>
+      <div class="mod-desc">take_screenshot() — saves screen as PNG with timestamp.</div>
+    </div>
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">file.py</div><span class="badge b-ok">Done</span></div>
+      <div class="mod-file">tools/file.py</div>
+      <div class="mod-desc">create_file() + open_folder() — basic file system control.</div>
+    </div>
+    <div class="mod wip">
+      <div class="mod-top"><div class="mod-name">wake_word.py</div><span class="badge b-wip">85%</span></div>
+      <div class="mod-file">tools/wake_word.py</div>
+      <div class="mod-desc">Google STT + fuzzy match + cooldown. Detects anex/nx/naina etc. Import path bug to fix.</div>
+    </div>
+    <div class="mod wip">
+      <div class="mod-top"><div class="mod-name">voice_input.py</div><span class="badge b-wip">Working</span></div>
+      <div class="mod-file">tools/voice_input.py</div>
+      <div class="mod-desc">Whisper model (medium). Multilingual + hinglish. Needs merge with wake word.</div>
+    </div>
+  </div>
+
+  <div class="sec">Runtimes — runtimes/</div>
+  <div class="mod-grid">
+    <div class="mod ok">
+      <div class="mod-top"><div class="mod-name">main.py</div><span class="badge b-ok">Running</span></div>
+      <div class="mod-file">main.py (root)</div>
+      <div class="mod-desc">FastAPI app. Serves frontend + /chat endpoint. uvicorn main:app</div>
+    </div>
+    <div class="mod err">
+      <div class="mod-top"><div class="mod-name">voice_runtime.py</div><span class="badge b-err">Import Error</span></div>
+      <div class="mod-file">runtimes/voice_runtime.py</div>
+      <div class="mod-desc">Can't import 'tools' — Python path issue. Run from root, not runtimes/ folder.</div>
+    </div>
+    <div class="mod wip">
+      <div class="mod-top"><div class="mod-name">live_runtime.py</div><span class="badge b-wip">Partial</span></div>
+      <div class="mod-file">runtimes/live_runtime.py</div>
+      <div class="mod-desc">Screen monitor daemon. Needs OCR integration. Currently prints placeholder.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: ARCHITECTURE -->
+<div class="panel" id="p2">
+  <div class="sec">Current ANEX system flow</div>
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box a-blue"><h5>User Input</h5><p>Text via browser UI · Voice via mic · Wake word "anex/nx"</p></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box a-amber" style="flex:1"><h5>Voice Pipeline (tools/)</h5><p>wake_word.py → detect wake → voice_input.py → Whisper STT → text</p></div>
+      <div class="arch-box a-blue" style="flex:1"><h5>Web UI (frontend/)</h5><p>index.html → animated face → POST /chat → FastAPI</p></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box a-blue"><h5>main.py — FastAPI Server</h5><p>receives message → calls run_agent() → returns response</p></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box a-purple"><h5>core/agent.py — ANEX Brain</h5><p>feedback check → planner → tool/LLM → memory save → voice speak → return</p></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box a-green" style="flex:1"><h5>core/planner.py</h5><p>rule-based + LLM → browser/file/vision/chart/chat</p></div>
+      <div class="arch-box a-green" style="flex:1"><h5>core/reasoning.py</h5><p>think → draft → evaluate → final answer</p></div>
+      <div class="arch-box a-green" style="flex:1"><h5>core/chroma_memory.py</h5><p>search past + save new → semantic vector DB</p></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box a-amber" style="flex:1"><h5>tools/browser.py</h5><p>search_google()</p></div>
+      <div class="arch-box a-amber" style="flex:1"><h5>tools/file.py</h5><p>create_file() open_folder()</p></div>
+      <div class="arch-box a-amber" style="flex:1"><h5>tools/vision.py</h5><p>take_screenshot()</p></div>
+      <div class="arch-box a-amber" style="flex:1"><h5>tools/voice.py</h5><p>speak() — TTS output</p></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box a-gray"><h5>Ollama — qwen2.5-coder:3b</h5><p>localhost:11434 · local inference · no internet required · 1.9GB model</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: BLOCKERS -->
+<div class="panel" id="p3">
+  <div class="sec">Active blocker — fix this right now</div>
+  <div class="issue critical">
+    <div class="issue-icon"><i class="ti ti-alert-triangle" style="color:var(--color-text-danger)"></i></div>
+    <div class="issue-body">
+      <h4>ModuleNotFoundError: 'tools' — voice_runtime.py import fails</h4>
+      <p>Root cause: <code>runtimes/voice_runtime.py</code> runs from inside the runtimes/ folder, so Python can't find the <code>tools/</code> package at the parent level.</p>
+      <p style="margin-top:6px"><strong>Fix:</strong> Always run from the root Anex/ folder. In CMD: <code>cd C:\Users\nikhi\OneDrive\Desktop\Anex</code> then <code>python -m runtimes.voice_runtime</code> OR add <code>sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))</code> at the top of voice_runtime.py</p>
+    </div>
+  </div>
+
+  <div class="sec">Already solved issues (for your memory)</div>
+  <div class="issue info">
+    <div class="issue-icon"><i class="ti ti-check" style="color:var(--color-text-success)"></i></div>
+    <div class="issue-body">
+      <h4>Port 8000 already in use error</h4>
+      <p>Fixed: taskkill /PID [number] /F — or use <code>uvicorn main:app --port 8001</code></p>
+    </div>
+  </div>
+  <div class="issue info">
+    <div class="issue-icon"><i class="ti ti-check" style="color:var(--color-text-success)"></i></div>
+    <div class="issue-body">
+      <h4>pyttsx3 "run loop already started" error</h4>
+      <p>Fixed: New engine per call + threading.Thread(daemon=True) in voice.py</p>
+    </div>
+  </div>
+  <div class="issue info">
+    <div class="issue-icon"><i class="ti ti-check" style="color:var(--color-text-success)"></i></div>
+    <div class="issue-body">
+      <h4>llama3 model not found</h4>
+      <p>Fixed: Changed model to <code>qwen2.5-coder:3b</code> in llm.py and planner.py</p>
+    </div>
+  </div>
+  <div class="issue info">
+    <div class="issue-icon"><i class="ti ti-check" style="color:var(--color-text-success)"></i></div>
+    <div class="issue-body">
+      <h4>ffmpeg not found (Whisper error)</h4>
+      <p>Fixed: ffmpeg installed at C:\ffmpeg-8.1.1...\bin, added to system PATH</p>
+    </div>
+  </div>
+  <div class="issue info">
+    <div class="issue-icon"><i class="ti ti-check" style="color:var(--color-text-success)"></i></div>
+    <div class="issue-body">
+      <h4>LLM Error: 'ai' — planner response parse failure</h4>
+      <p>Fixed: Stricter response parsing in planner.py + fallback to "chat"</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: NEXT STEPS -->
+<div class="panel" id="p4">
+  <div class="sec">Immediate — fix the import blocker first</div>
+  <div class="step" onclick="sendPrompt('Fix the ModuleNotFoundError in runtimes/voice_runtime.py for Project ANEX. Give me ready-to-paste code that adds sys.path fix at the top and properly imports tools.wake_word and tools.voice_input from the parent directory.')">
+    <div class="step-num">S1</div>
+    <div class="step-body"><h4>Fix voice_runtime.py import error</h4><p>Add sys.path fix so runtimes/ can import from tools/ and core/. One line fix.</p></div>
+    <span class="step-tag t-now">Right now</span>
+  </div>
+
+  <div class="step" onclick="sendPrompt('Merge wake_word.py and Whisper voice_input.py for ANEX. Give me a complete voice_runtime.py that: 1. Passively listens with Google STT for wake words, 2. On wake word detected, switches to Whisper for full multilingual command capture, 3. Sends command to run_agent, 4. Speaks response via voice.py. Ready to paste code.')">
+    <div class="step-num">S2</div>
+    <div class="step-body"><h4>Merge wake word + Whisper + agent</h4><p>Final voice_runtime.py: passive listen → wake detected → Whisper captures command → run_agent → speak response</p></div>
+    <span class="step-tag t-now">Right now</span>
+  </div>
+
+  <div class="sec">This week</div>
+  <div class="step" onclick="sendPrompt('Write a complete test_full_voice.py for ANEX that tests the complete voice loop: wake word detection → Whisper STT command → run_agent → voice response. Include debug prints for each stage.')">
+    <div class="step-num">S3</div>
+    <div class="step-body"><h4>Test complete voice loop end-to-end</h4><p>Wake → hear → understand → answer → speak. One full cycle working reliably.</p></div>
+    <span class="step-tag t-this">This week</span>
+  </div>
+
+  <div class="step" onclick="sendPrompt('Write monitor.py for ANEX in tools/ folder. It should: take periodic screenshots, run pytesseract OCR, detect what app is open, detect what text is on screen, and send proactive suggestions to the user via the agent. Ready to paste code.')">
+    <div class="step-num">S4</div>
+    <div class="step-body"><h4>Build tools/monitor.py — OCR screen watcher</h4><p>ANEX watches your screen, reads text, detects what you're working on, offers help proactively.</p></div>
+    <span class="step-tag t-this">This week</span>
+  </div>
+
+  <div class="step" onclick="sendPrompt('Write desktop_control.py for ANEX in tools/ folder using pyautogui. Functions needed: open_app(name), click_position(x,y), type_text(text), press_key(key), scroll(direction). Also update planner.py to detect when user says open notepad or type this. Ready to paste code.')">
+    <div class="step-num">S5</div>
+    <div class="step-body"><h4>Build tools/desktop_control.py</h4><p>ANEX controls keyboard + mouse. "Open notepad", "Type this", "Press enter" — real laptop control.</p></div>
+    <span class="step-tag t-this">This week</span>
+  </div>
+
+  <div class="sec">Next phase</div>
+  <div class="step" onclick="sendPrompt('How should I integrate OpenClaw with ANEX? What is OpenClaw best used for in our architecture, and what tools/channels should I connect first? Give me a practical integration plan.')">
+    <div class="step-num">S6</div>
+    <div class="step-body"><h4>OpenClaw integration plan</h4><p>You have OpenClaw installed. Learn what it actually does for ANEX — Telegram bridge, multi-agent, or channel routing.</p></div>
+    <span class="step-tag t-next">Next phase</span>
+  </div>
+  <div class="step" onclick="sendPrompt('Build episodic memory for ANEX. I want it to remember: what I worked on today, my project goals, my mistakes, and my learning progress. Give me an upgraded chroma_memory.py with session tracking and daily summary generation.')">
+    <div class="step-num">S7</div>
+    <div class="step-body"><h4>Episodic memory — daily learning summary</h4><p>ANEX remembers today's work, gives you a summary at end of day. Learns your patterns over weeks.</p></div>
+    <span class="step-tag t-next">Next phase</span>
+  </div>
+  <div class="step" onclick="sendPrompt('Design the AR interface for ANEX on Windows. What is the most realistic way to build a spatial/AR overlay on a Windows PC without specialized hardware? Options: transparent always-on-top window, PyQt5 overlay, or WebXR. Give me the best path.')">
+    <div class="step-num">S8</div>
+    <div class="step-body"><h4>AR overlay — Layer 4 planning</h4><p>Start planning spatial interface. Transparent PyQt5 overlay on Windows as starting point before real AR hardware.</p></div>
+    <span class="step-tag t-future">Future</span>
+  </div>
+</div>
+
+<script>
+function sw(n){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===n));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n));
+}
+</script>
